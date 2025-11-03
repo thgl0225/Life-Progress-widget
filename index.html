@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time & Life Progress Bar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- [테마] 기본 핑크 테마 변수 (사용자 지정 색상 초기값) --- */
+        :root {
+            --theme-main: #ff80ab; 
+            --theme-shadow-rgb: 255, 128, 171; 
+            --soft-bg: rgba(255, 128, 171, 0.1); 
+            --bar-color: var(--theme-main);
+            --bar-bg: rgba(255, 128, 171, 0.2); 
+            --text-color: #444;
+            --modal-bg: rgba(0, 0, 0, 0.4);
+
+            /* 이미지와 유사한 색상 변수 */
+            --image-modal-bg: #fdf2f6; 
+            --image-text-color: #555; 
+            --image-heading-color: #ff80ab; 
+            
+            /* 1. 경고 문구 색상 추가 */
+            --warning-color: #ff6b6b;
+        }
+
+        /* --- 기본 스타일 --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Gowun Batang', 'Poppins', sans-serif; 
+        }
+        body {
+            background: none; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            color: var(--text-color);
+        }
+
+        /* --- 위젯 컨테이너 스타일 --- */
+        .container {
+            background: #ffffff;
+            border-radius: 20px; 
+            padding: 20px 15px; 
+            box-shadow: 0 8px 20px rgba(var(--theme-shadow-rgb), 0.3); 
+            border: 2px solid var(--soft-bg); 
+            width: 100%;
+            max-width: 280px;
+            text-align: center;
+            position: relative; 
+        }
+
+        /* --- 설정 아이콘 --- */
+        .settings-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 16px;
+            color: var(--theme-main); 
+            cursor: pointer;
+            z-index: 100; 
+            transition: color 0.2s, transform 0.3s;
+            line-height: 1; 
+            text-shadow: 0 0 3px rgba(var(--theme-shadow-rgb), 0.3);
+            padding: 5px; 
+            margin: -5px; 
+        }
+        .settings-icon:hover {
+            color: var(--text-color);
+            transform: rotate(90deg);
+        }
+
+        h2 {
+            font-size: 16px;
+            color: var(--theme-main);
+            margin-bottom: 15px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        /* --- 모드 전환 버튼 스타일 --- */
+        .mode-toggle {
+            display: flex;
+            margin-bottom: 10px; 
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid var(--soft-bg);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .mode-btn {
+            flex: 1;
+            padding: 8px 5px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            background-color: #f7f7f7;
+            color: #777;
+            border: none;
+            transition: background-color 0.2s, color 0.2s;
+            font-family: 'Poppins', sans-serif;
+        }
+        .mode-btn.active {
+            background-color: var(--theme-main);
+            color: white;
+            box-shadow: 0 0 5px rgba(var(--theme-shadow-rgb), 0.5);
+        }
+        
+        /* --- 진행률 항목 및 바 스타일 --- */
+        .progress-item {
+            margin-bottom: 10px; 
+            text-align: left;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        .progress-label strong {
+            color: var(--theme-main);
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif; 
+            font-weight: 700;
+        }
+        .progress-bar-wrapper {
+            width: 100%;
+            background-color: var(--bar-bg);
+            border-radius: 8px; 
+            overflow: hidden;
+            height: 14px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--bar-color);
+            border-radius: 8px;
+            transition: width 0.5s ease-out;
+        }
+        
+        /* --- Life Mode 입력 스타일 --- */
+        #lifeInputArea { 
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--soft-bg);
+            margin-bottom: 15px;
+        }
+        .input-group {
+            margin-bottom: 10px;
+            text-align: left;
+        }
+        label { 
+            display: block; 
+            margin-bottom: 5px; 
+            color: var(--theme-main); 
+            font-weight: 700; 
+            font-size: 11px; 
+            letter-spacing: 0.5px;
+        }
+        /* Life 탭 디자인 무너짐 수정: 입력 필드 최대 너비 제한 */
+        input[type="date"], input[type="number"] {
+            width: 100%; 
+            max-width: 100%; 
+            padding: 8px 12px;
+            border: 2px solid var(--soft-bg);
+            border-radius: 12px; 
+            font-size: 12px;
+            background: #fffafa;
+            color: var(--text-color);
+            transition: border-color 0.3s;
+            font-family: 'Poppins', sans-serif; 
+        }
+        input:focus { outline: none; border-color: var(--theme-main); box-shadow: 0 0 5px rgba(var(--theme-shadow-rgb), 0.5); }
+        
+        /* 1. 경고 문구 디자인 및 폰트 변경 */
+        #lifeWarning {
+            color: var(--warning-color); /* 눈에 띄는 경고 색상 */
+            font-size: 12px;
+            font-weight: 700; /* 굵게 */
+            text-align: center;
+            margin-bottom: 10px;
+            display: none;
+            /* 고딕체 계열 폰트 사용 (Poppins, sans-serif) */
+            font-family: 'Poppins', sans-serif; 
+        }
+
+        /* --- 버튼 공통 스타일 --- */
+        .action-button {
+            width: 100%;
+            padding: 10px;
+            background: var(--theme-main); 
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 4px 8px rgba(var(--theme-shadow-rgb), 0.4);
+            margin-top: 10px; 
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Gowun Batang', sans-serif; 
+        }
+        .action-button:hover { 
+            transform: translateY(-1px); 
+            background: rgba(var(--theme-shadow-rgb), 0.8); 
+            box-shadow: 0 4px 10px rgba(var(--theme-shadow-rgb), 0.6); 
+        }
+
+        /* --- Life Mode 통계 스타일 --- */
+        .progress-stats {
+            padding-top: 10px;
+            border-top: 1px dashed var(--soft-bg);
+            margin-top: 15px;
+        }
+        .progress-stats p {
+            font-size: 11px;
+            margin: 3px 0;
+            line-height: 1.5;
+            text-align: left; 
+        }
+        .progress-stats strong {
+            color: var(--theme-main);
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif; 
+            float: right; 
+        }
+        .progress-stats p:after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+
+        /* --- 모달 스타일 --- */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-bg);
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: var(--image-modal-bg); 
+            padding: 20px; 
+            border-radius: 20px; 
+            width: 80%; 
+            max-width: 250px; 
+            box-shadow: 0 8px 20px rgba(var(--theme-shadow-rgb), 0.3); 
+            border: 2px solid var(--soft-bg); 
+            animation: slideIn 0.3s ease-out;
+            position: relative;
+            text-align: left;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px; 
+            right: 15px; 
+            font-size: 20px;
+            cursor: pointer;
+            color: #aaa;
+        }
+        .modal-content h3 {
+            color: var(--image-heading-color); 
+            margin-bottom: 25px; 
+            font-size: 16px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* --- 설정 모달: 컬러 피커 스타일 --- */
+        .color-selector {
+            margin-bottom: 25px; 
+            display: flex;
+            justify-content: space-between; 
+            align-items: center;
+        }
+        .color-selector h4 {
+            font-size: 14px; 
+            color: var(--image-text-color); 
+            margin: 0;
+            text-align: left;
+            font-weight: 700;
+        }
+        
+        #themeColorPicker {
+            width: 35px; 
+            height: 35px; 
+            cursor: pointer;
+            border: 3px solid white; 
+            padding: 0;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        #themeColorPicker::-webkit-color-swatch-wrapper { padding: 0; border: none; }
+        #themeColorPicker::-webkit-color-swatch { border: none; border-radius: 50%; }
+        #themeColorPicker::-moz-color-swatch { border: none; border-radius: 50%; }
+
+        /* --- 설정 버튼 색상 유동적 변경 --- */
+        .modal .action-button {
+            background: var(--theme-main); 
+            color: white;
+            box-shadow: none; 
+            border-radius: 15px; 
+            margin-top: 10px; 
+            padding: 12px 10px; 
+            font-size: 13px; 
+            font-weight: 600; 
+        }
+        .modal .action-button:hover {
+            background: rgba(var(--theme-shadow-rgb), 0.8); 
+            transform: none; 
+            box-shadow: none;
+        }
+        .modal-content .reset-button {
+            margin-top: 20px; 
+        }
+        
+        #currentTime {
+            margin-top: 15px;
+            font-size: 10px;
+            color: #888; 
+            font-family: 'Poppins', sans-serif;
+            font-weight: 400;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <span class="settings-icon" onclick="openSettingsModal()">⚙️</span>
+
+        <h2>Time & Life Progress</h2>
+        
+        <div class="mode-toggle">
+            <button id="timeModeBtn" class="mode-btn active" onclick="switchMode('time')">Time</button>
+            <button id="lifeModeBtn" class="mode-btn" onclick="switchMode('life')">Life</button>
+        </div>
+
+        <div id="timeProgressDisplay">
+             <div id="progresses">
+                <div class="progress-item">
+                    <div class="progress-label">
+                        <span id="yearLabel"></span>
+                        <strong id="yearProgressText">0.00%</strong>
+                    </div>
+                    <div class="progress-bar-wrapper">
+                        <div id="yearProgressBar" class="progress-bar"></div>
+                    </div>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-label">
+                        <span id="monthLabel"></span>
+                        <strong id="monthProgressText">0.00%</strong>
+                    </div>
+                    <div class="progress-bar-wrapper">
+                        <div id="monthProgressBar" class="progress-bar"></div>
+                    </div>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-label">
+                        <span>이번 주:</span>
+                        <strong id="weekProgressText">0.00%</strong>
+                    </div>
+                    <div class="progress-bar-wrapper">
+                        <div id="weekProgressBar" class="progress-bar"></div>
+                    </div>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-label">
+                        <span>오늘:</span>
+                        <strong id="dayProgressText">0.00%</strong>
+                    </div>
+                    <div class="progress-bar-wrapper">
+                        <div id="dayProgressBar" class="progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="lifeProgressDisplay">
+            
+            <div id="lifeInputArea">
+                <div id="lifeWarning"></div> 
+                
+                <div class="input-group">
+                    <label for="birthDate">생년월일</label>
+                    <input type="date" id="birthDate">
+                </div>
+                <div class="input-group">
+                    <label for="lifeExpectancy">예상 수명 (년)</label>
+                    <input type="number" id="lifeExpectancy" value="90" min="1" max="120">
+                </div>
+                
+                <button class="action-button" onclick="calculateLifeProgress()">인생 진행률 계산</button>
+            </div>
+            
+            <div id="lifeResultDisplay">
+                
+                <div class="progress-item">
+                    <div class="progress-label">
+                        <span>내 인생 진행률:</span>
+                        <strong id="lifeProgressText">0.00%</strong>
+                    </div>
+                    <div class="progress-bar-wrapper">
+                        <div id="lifeProgressBar" class="progress-bar"></div>
+                    </div>
+                </div>
+
+                <div class="progress-stats">
+                    <p>남은 시간 (년): <strong><span id="remainingYears"></span>년</strong></p>
+                    <p>남은 주차: <strong><span id="remainingWeeks"></span>주</strong></p>
+                    <p>남은 일수: <strong><span id="remainingDays"></span>일</strong></p>
+                    <p>남은 시간 (시): <strong><span id="remainingHours"></span>시간</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="currentTime"></div>
+    </div>
+    
+    <div id="settingsModal" class="modal" onclick="closeSettingsModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeSettingsModal()">&times;</span>
+            <h3>위젯 설정</h3>
+
+            <div class="color-selector">
+                <h4>테마 색상 변경</h4>
+                <div class="color-input-group">
+                    <input type="color" id="themeColorPicker" value="#ff80ab" oninput="applyColorCode()">
+                </div>
+            </div>
+            
+            <div class="reset-container">
+                <button class="action-button reset-button" onclick="resetLifeAndCloseModal()">입력 초기화 (재설정)</button>
+                <button class="action-button" id="closeModalButton" onclick="closeSettingsModal()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- 전역 변수 및 상수 ---
+        let currentMode = 'time';
+        let lifeProgressUpdateInterval = null; 
+        let lifeData = { birthDateStr: '', lifeExpectancy: 0 };
+        
+        const MS_IN_YEAR = 365.25 * 24 * 60 * 60 * 1000;
+        const MS_IN_WEEK = 7 * 24 * 60 * 60 * 1000;
+        const MS_IN_DAY = 24 * 60 * 60 * 1000;
+        const MS_IN_HOUR = 60 * 60 * 1000;
+
+        // --- 헬퍼 함수: HEX -> RGB 변환 ---
+        function hexToRgb(hex) {
+            const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
+            hex = hex.replace(shorthandRegex, function(m, r, g, b) {
+                return r + r + g + g + b + b;
+            });
+
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : null;
+        }
+
+        // --- 색상 적용 함수 (oninput으로 실시간 동작) ---
+        function applyColorCode() {
+            let colorCode = document.getElementById('themeColorPicker').value.trim().toUpperCase();
+            const rgb = hexToRgb(colorCode);
+
+            if (rgb) {
+                document.documentElement.style.setProperty('--theme-main', colorCode);
+                document.documentElement.style.setProperty('--bar-color', colorCode);
+                document.documentElement.style.setProperty('--theme-shadow-rgb', rgb);
+                document.documentElement.style.setProperty('--soft-bg', `rgba(${rgb}, 0.1)`); 
+                document.documentElement.style.setProperty('--bar-bg', `rgba(${rgb}, 0.2)`); 
+            } else {
+                // 경고창 대신 console.error로 처리
+                console.error('색상 적용에 실패했습니다.');
+            }
+        }
+        
+        // --- 경고 메시지 함수 ---
+        function showWarning(message) {
+            const warningEl = document.getElementById('lifeWarning');
+            warningEl.textContent = message;
+            warningEl.style.display = 'block';
+            
+            clearTimeout(warningEl.timer);
+            warningEl.timer = setTimeout(() => {
+                warningEl.style.display = 'none';
+            }, 3000); 
+        }
+
+        // --- 모달 관리 및 재설정 함수 ---
+        function openSettingsModal() {
+            const currentColor = getComputedStyle(document.documentElement).getPropertyValue('--theme-main').trim();
+            document.getElementById('themeColorPicker').value = currentColor;
+            
+            document.getElementById('settingsModal').style.display = 'flex';
+        }
+        
+        function closeSettingsModal(event) {
+            if (!event || event.target.id === 'settingsModal' || event.target.classList.contains('close-btn') || event.target.id === 'closeModalButton') {
+                document.getElementById('settingsModal').style.display = 'none';
+            }
+        }
+        
+        function resetLifeAndCloseModal() {
+            resetLifeInputs();
+            closeSettingsModal();
+        }
+
+        // --- 기타 로직 함수 (유지) ---
+        function switchMode(mode) {
+            currentMode = mode;
+            document.getElementById('timeModeBtn').classList.toggle('active', mode === 'time');
+            document.getElementById('lifeModeBtn').classList.toggle('active', mode === 'life');
+            
+            document.getElementById('timeProgressDisplay').style.display = mode === 'time' ? 'block' : 'none';
+            document.getElementById('lifeProgressDisplay').style.display = mode === 'life' ? 'block' : 'none';
+            
+            if (lifeProgressUpdateInterval) {
+                clearInterval(lifeProgressUpdateInterval);
+            }
+
+            if (mode === 'time') {
+                updateTimeProgress();
+            } else if (mode === 'life') {
+                if (!lifeData.birthDateStr || lifeData.lifeExpectancy <= 0) {
+                     resetLifeInputs(); 
+                } else {
+                    showLifeResult(true);
+                }
+            }
+        }
+        
+        function updateTimeProgress() {
+            if (currentMode !== 'time') return;
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth(); 
+            const currentDate = now.getDate();
+            const currentHours = now.getHours();
+            const currentMinutes = now.getMinutes();
+            const currentSeconds = now.getSeconds();
+            const currentMilliseconds = now.getMilliseconds();
+            
+            document.getElementById('yearLabel').textContent = `${currentYear}:`;
+            document.getElementById('monthLabel').textContent = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}:`;
+
+            const startOfYear = new Date(currentYear, 0, 1);
+            const endOfYear = new Date(currentYear + 1, 0, 1);
+            const totalYearMs = endOfYear - startOfYear;
+            const elapsedYearMs = now - startOfYear;
+            const yearProgress = (elapsedYearMs / totalYearMs) * 100;
+
+            const startOfMonth = new Date(currentYear, currentMonth, 1);
+            const endOfMonth = new Date(currentYear, currentMonth + 1, 1);
+            const totalMonthMs = endOfMonth - startOfMonth;
+            const elapsedMonthMs = now - startOfMonth;
+            const monthProgress = (elapsedMonthMs / totalMonthMs) * 100;
+            
+            const dayOfWeek = now.getDay(); 
+            const startOfWeek = new Date(currentYear, currentMonth, currentDate - dayOfWeek);
+            startOfWeek.setHours(0, 0, 0, 0);
+            const endOfWeek = new Date(startOfWeek);
+            endOfWeek.setDate(startOfWeek.getDate() + 7);
+            const totalWeekMs = endOfWeek - startOfWeek;
+            const elapsedWeekMs = now - startOfWeek;
+            const weekProgress = (elapsedWeekMs / totalWeekMs) * 100;
+
+            const totalDayMs = 24 * 60 * 60 * 1000;
+            const elapsedDayMs = (currentHours * 3600000) + (currentMinutes * 60000) + (currentSeconds * 1000) + currentMilliseconds;
+            const dayProgress = (elapsedDayMs / totalDayMs) * 100;
+
+            function updateBar(id, progress) {
+                const bar = document.getElementById(id + 'ProgressBar');
+                const text = document.getElementById(id + 'ProgressText');
+                const safeProgress = Math.min(100, Math.max(0, progress));
+
+                bar.style.width = safeProgress.toFixed(2) + '%';
+                text.textContent = safeProgress.toFixed(2) + '%';
+            }
+
+            updateBar('year', yearProgress);
+            updateBar('month', monthProgress);
+            updateBar('week', weekProgress);
+            updateBar('day', dayProgress);
+            
+            const timeOptions = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short' };
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('ko-KR', timeOptions);
+        }
+
+        function calculateLifeProgress() {
+            const birthDateStr = document.getElementById('birthDate').value;
+            const lifeExpectancy = parseInt(document.getElementById('lifeExpectancy').value);
+
+            if (!birthDateStr) {
+                showWarning('생년월일을 입력해주세요.');
+                return;
+            }
+            if (isNaN(lifeExpectancy) || lifeExpectancy <= 0) {
+                showWarning('예상 수명을 정확히 입력해주세요.');
+                return;
+            }
+
+            document.getElementById('lifeWarning').style.display = 'none';
+
+            lifeData.birthDateStr = birthDateStr;
+            lifeData.lifeExpectancy = lifeExpectancy;
+            
+            showLifeResult(true);
+        }
+        
+        function showLifeResult(isFirstTime) {
+            if (isFirstTime) {
+                document.getElementById('lifeInputArea').style.display = 'none';
+                document.getElementById('lifeResultDisplay').style.display = 'block';
+                
+                lifeProgressUpdateInterval = setInterval(updateLifeProgress, 1000);
+            }
+            
+            updateLifeProgress();
+        }
+
+        function updateLifeProgress() {
+            if (currentMode !== 'life' || !lifeData.birthDateStr) return;
+            const birthDate = new Date(lifeData.birthDateStr);
+            const lifeExpectancy = lifeData.lifeExpectancy;
+            const today = new Date();
+            
+            const lifeDurationMs = lifeExpectancy * MS_IN_YEAR;
+            const elapsedDurationMs = today - birthDate;
+            const remainingDurationMs = lifeDurationMs - elapsedDurationMs;
+
+
+            let progress = (elapsedDurationMs / lifeDurationMs) * 100;
+            progress = Math.min(100, Math.max(0, progress)); 
+
+            const remainingYears = remainingDurationMs / MS_IN_YEAR;
+            const remainingWeeks = remainingDurationMs / MS_IN_WEEK;
+            const remainingDays = remainingDurationMs / MS_IN_DAY;
+            const remainingHours = remainingDurationMs / MS_IN_HOUR;
+
+
+            const progressBar = document.getElementById('lifeProgressBar');
+            const progressText = document.getElementById('lifeProgressText');
+
+            progressBar.style.width = progress.toFixed(5) + '%';
+            progressText.textContent = progress.toFixed(5) + '%'; 
+            
+            document.getElementById('remainingYears').textContent = remainingYears.toFixed(2);
+            document.getElementById('remainingWeeks').textContent = Math.ceil(remainingWeeks).toLocaleString();
+            document.getElementById('remainingDays').textContent = Math.ceil(remainingDays).toLocaleString();
+            document.getElementById('remainingHours').textContent = Math.ceil(remainingHours).toLocaleString();
+        }
+
+        function resetLifeInputs() {
+            lifeData = { birthDateStr: '', lifeExpectancy: 0 };
+            
+            document.getElementById('lifeInputArea').style.display = 'block';
+            document.getElementById('lifeResultDisplay').style.display = 'none';
+
+            document.getElementById('birthDate').value = '';
+            document.getElementById('lifeExpectancy').value = '90';
+
+            document.getElementById('lifeProgressBar').style.width = '0%';
+            document.getElementById('lifeProgressText').textContent = '0.00%';
+            
+            if (lifeProgressUpdateInterval) {
+                clearInterval(lifeProgressUpdateInterval);
+            }
+            document.getElementById('lifeWarning').style.display = 'none'; 
+        }
+        
+        // --- 이벤트 리스너 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('birthDate').setAttribute('max', new Date().toISOString().split('T')[0]);
+            
+            updateTimeProgress();
+            setInterval(updateTimeProgress, 1000); 
+            
+            switchMode('time');
+        });
+        
+    </script>
+</body>
+</html>
