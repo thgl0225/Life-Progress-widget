@@ -10,18 +10,18 @@
     <style>
         /* --- [테마] 기본 핑크 테마 변수 (사용자 지정 색상 초기값) --- */
         :root {
-            --theme-main: #ff80ab; 
-            --theme-shadow-rgb: 255, 128, 171; 
-            --soft-bg: rgba(255, 128, 171, 0.1); 
+            --theme-main: #ff80ab;  
+            --theme-shadow-rgb: 255, 128, 171;  
+            --soft-bg: rgba(255, 128, 171, 0.1);  
             --bar-color: var(--theme-main);
-            --bar-bg: rgba(255, 128, 171, 0.2); 
+            --bar-bg: rgba(255, 128, 171, 0.2);  
             --text-color: #444;
             --modal-bg: rgba(0, 0, 0, 0.4);
 
             /* 이미지와 유사한 색상 변수 */
-            --image-modal-bg: #fdf2f6; 
-            --image-text-color: #555; 
-            --image-heading-color: #ff80ab; 
+            --image-modal-bg: #fdf2f6;  
+            --image-text-color: #555;  
+            --image-heading-color: #ff80ab;  
             
             /* 1. 경고 문구 색상 추가 */
             --warning-color: #ff6b6b;
@@ -32,10 +32,10 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Gowun Batang', 'Poppins', sans-serif; 
+            font-family: 'Gowun Batang', 'Poppins', sans-serif;  
         }
         body {
-            background: none; 
+            background: none;  
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -48,14 +48,14 @@
         /* --- 위젯 컨테이너 스타일 --- */
         .container {
             background: #ffffff;
-            border-radius: 20px; 
-            padding: 20px 15px; 
-            box-shadow: 0 8px 20px rgba(var(--theme-shadow-rgb), 0.3); 
-            border: 2px solid var(--soft-bg); 
+            border-radius: 20px;  
+            padding: 20px 15px;  
+            box-shadow: 0 8px 20px rgba(var(--theme-shadow-rgb), 0.3);  
+            border: 2px solid var(--soft-bg);  
             width: 100%;
             max-width: 280px;
             text-align: center;
-            position: relative; 
+            position: relative;  
         }
 
         /* --- 설정 아이콘 --- */
@@ -64,18 +64,27 @@
             top: 15px;
             right: 15px;
             font-size: 16px;
-            color: var(--theme-main); 
+            color: var(--theme-main);  
             cursor: pointer;
-            z-index: 100; 
-            transition: color 0.2s, transform 0.3s;
-            line-height: 1; 
+            z-index: 100;  
+            /* 투명도 및 애니메이션 속도 수정 */
+            transition: opacity 0.5s, transform 1.0s, color 0.5s; 
+            opacity: 0.4; /* 평소 투명하게 */
+            line-height: 1;  
             text-shadow: 0 0 3px rgba(var(--theme-shadow-rgb), 0.3);
-            padding: 5px; 
-            margin: -5px; 
+            padding: 5px;  
+            margin: -5px;  
         }
         .settings-icon:hover {
+            opacity: 1; /* 마우스 오버 시 불투명하게 */
             color: var(--text-color);
-            transform: rotate(90deg);
+            transform: rotate(45deg); /* 회전 각도 45도로 변경 */
+        }
+        /* 설정 모달이 열렸을 때 (클릭 시) 아이콘 스타일 */
+        .settings-icon.active {
+            opacity: 1; /* 활성화 상태에서는 불투명하게 */
+            transform: rotate(45deg); /* 활성화 상태에서도 회전 각도 유지 */
+            color: var(--text-color); 
         }
 
         h2 {
@@ -89,7 +98,7 @@
         /* --- 모드 전환 버튼 스타일 --- */
         .mode-toggle {
             display: flex;
-            margin-bottom: 10px; 
+            margin-bottom: 10px;  
             border-radius: 15px;
             overflow: hidden;
             border: 2px solid var(--soft-bg);
@@ -115,7 +124,7 @@
         
         /* --- 진행률 항목 및 바 스타일 --- */
         .progress-item {
-            margin-bottom: 10px; 
+            margin-bottom: 10px;  
             text-align: left;
         }
         .progress-label {
@@ -130,13 +139,13 @@
         .progress-label strong {
             color: var(--theme-main);
             font-size: 14px;
-            font-family: 'Poppins', sans-serif; 
+            font-family: 'Poppins', sans-serif;  
             font-weight: 700;
         }
         .progress-bar-wrapper {
             width: 100%;
             background-color: var(--bar-bg);
-            border-radius: 8px; 
+            border-radius: 8px;  
             overflow: hidden;
             height: 14px;
             box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -150,7 +159,7 @@
         }
         
         /* --- Life Mode 입력 스타일 --- */
-        #lifeInputArea { 
+        #lifeInputArea {  
             padding: 10px 0;
             border-bottom: 1px dashed var(--soft-bg);
             margin-bottom: 15px;
@@ -159,26 +168,26 @@
             margin-bottom: 10px;
             text-align: left;
         }
-        label { 
-            display: block; 
-            margin-bottom: 5px; 
-            color: var(--theme-main); 
-            font-weight: 700; 
-            font-size: 11px; 
+        label {  
+            display: block;  
+            margin-bottom: 5px;  
+            color: var(--theme-main);  
+            font-weight: 700;  
+            font-size: 11px;  
             letter-spacing: 0.5px;
         }
         /* Life 탭 디자인 무너짐 수정: 입력 필드 최대 너비 제한 */
         input[type="date"], input[type="number"] {
-            width: 100%; 
-            max-width: 100%; 
+            width: 100%;  
+            max-width: 100%;  
             padding: 8px 12px;
             border: 2px solid var(--soft-bg);
-            border-radius: 12px; 
+            border-radius: 12px;  
             font-size: 12px;
             background: #fffafa;
             color: var(--text-color);
             transition: border-color 0.3s;
-            font-family: 'Poppins', sans-serif; 
+            font-family: 'Poppins', sans-serif;  
         }
         input:focus { outline: none; border-color: var(--theme-main); box-shadow: 0 0 5px rgba(var(--theme-shadow-rgb), 0.5); }
         
@@ -191,29 +200,29 @@
             margin-bottom: 10px;
             display: none;
             /* 고딕체 계열 폰트 사용 (Poppins, sans-serif) */
-            font-family: 'Poppins', sans-serif; 
+            font-family: 'Poppins', sans-serif;  
         }
 
         /* --- 버튼 공통 스타일 --- */
         .action-button {
             width: 100%;
             padding: 10px;
-            background: var(--theme-main); 
+            background: var(--theme-main);  
             color: white;
             border: none;
             border-radius: 20px;
             font-size: 12px;
             font-weight: 700;
             box-shadow: 0 4px 8px rgba(var(--theme-shadow-rgb), 0.4);
-            margin-top: 10px; 
+            margin-top: 10px;  
             cursor: pointer;
             transition: all 0.2s;
-            font-family: 'Gowun Batang', sans-serif; 
+            font-family: 'Gowun Batang', sans-serif;  
         }
-        .action-button:hover { 
-            transform: translateY(-1px); 
-            background: rgba(var(--theme-shadow-rgb), 0.8); 
-            box-shadow: 0 4px 10px rgba(var(--theme-shadow-rgb), 0.6); 
+        .action-button:hover {  
+            transform: translateY(-1px);  
+            background: rgba(var(--theme-shadow-rgb), 0.8);  
+            box-shadow: 0 4px 10px rgba(var(--theme-shadow-rgb), 0.6);  
         }
 
         /* --- Life Mode 통계 스타일 --- */
@@ -226,13 +235,13 @@
             font-size: 11px;
             margin: 3px 0;
             line-height: 1.5;
-            text-align: left; 
+            text-align: left;  
         }
         .progress-stats strong {
             color: var(--theme-main);
             font-weight: 700;
-            font-family: 'Poppins', sans-serif; 
-            float: right; 
+            font-family: 'Poppins', sans-serif;  
+            float: right;  
         }
         .progress-stats p:after {
             content: "";
@@ -248,19 +257,19 @@
             width: 100%;
             height: 100%;
             background-color: var(--modal-bg);
-            display: none; 
+            display: none;  
             justify-content: center;
             align-items: center;
             z-index: 2000;
         }
         .modal-content {
-            background: var(--image-modal-bg); 
-            padding: 20px; 
-            border-radius: 20px; 
-            width: 80%; 
-            max-width: 250px; 
-            box-shadow: 0 8px 20px rgba(var(--theme-shadow-rgb), 0.3); 
-            border: 2px solid var(--soft-bg); 
+            background: var(--image-modal-bg);  
+            padding: 20px;  
+            border-radius: 20px;  
+            width: 80%;  
+            max-width: 250px;  
+            box-shadow: 0 8px 20px rgba(var(--theme-shadow-rgb), 0.3);  
+            border: 2px solid var(--soft-bg);  
             animation: slideIn 0.3s ease-out;
             position: relative;
             text-align: left;
@@ -268,15 +277,15 @@
         
         .close-btn {
             position: absolute;
-            top: 15px; 
-            right: 15px; 
+            top: 15px;  
+            right: 15px;  
             font-size: 20px;
             cursor: pointer;
             color: #aaa;
         }
         .modal-content h3 {
-            color: var(--image-heading-color); 
-            margin-bottom: 25px; 
+            color: var(--image-heading-color);  
+            margin-bottom: 25px;  
             font-size: 16px;
             font-weight: 700;
             text-align: center;
@@ -284,24 +293,24 @@
 
         /* --- 설정 모달: 컬러 피커 스타일 --- */
         .color-selector {
-            margin-bottom: 25px; 
+            margin-bottom: 25px;  
             display: flex;
-            justify-content: space-between; 
+            justify-content: space-between;  
             align-items: center;
         }
         .color-selector h4 {
-            font-size: 14px; 
-            color: var(--image-text-color); 
+            font-size: 14px;  
+            color: var(--image-text-color);  
             margin: 0;
             text-align: left;
             font-weight: 700;
         }
         
         #themeColorPicker {
-            width: 35px; 
-            height: 35px; 
+            width: 35px;  
+            height: 35px;  
             cursor: pointer;
-            border: 3px solid white; 
+            border: 3px solid white;  
             padding: 0;
             border-radius: 50%;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
@@ -315,28 +324,28 @@
 
         /* --- 설정 버튼 색상 유동적 변경 --- */
         .modal .action-button {
-            background: var(--theme-main); 
+            background: var(--theme-main);  
             color: white;
-            box-shadow: none; 
-            border-radius: 15px; 
-            margin-top: 10px; 
-            padding: 12px 10px; 
-            font-size: 13px; 
-            font-weight: 600; 
+            box-shadow: none;  
+            border-radius: 15px;  
+            margin-top: 10px;  
+            padding: 12px 10px;  
+            font-size: 13px;  
+            font-weight: 600;  
         }
         .modal .action-button:hover {
-            background: rgba(var(--theme-shadow-rgb), 0.8); 
-            transform: none; 
+            background: rgba(var(--theme-shadow-rgb), 0.8);  
+            transform: none;  
             box-shadow: none;
         }
         .modal-content .reset-button {
-            margin-top: 20px; 
+            margin-top: 20px;  
         }
         
         #currentTime {
             margin-top: 15px;
             font-size: 10px;
-            color: #888; 
+            color: #888;  
             font-family: 'Poppins', sans-serif;
             font-weight: 400;
         }
@@ -354,7 +363,7 @@
         </div>
 
         <div id="timeProgressDisplay">
-             <div id="progresses">
+              <div id="progresses">
                 <div class="progress-item">
                     <div class="progress-label">
                         <span id="yearLabel"></span>
@@ -397,7 +406,7 @@
         <div id="lifeProgressDisplay">
             
             <div id="lifeInputArea">
-                <div id="lifeWarning"></div> 
+                <div id="lifeWarning"></div>  
                 
                 <div class="input-group">
                     <label for="birthDate">생년월일</label>
@@ -458,7 +467,8 @@
     <script>
         // --- 전역 변수 및 상수 ---
         let currentMode = 'time';
-        let lifeProgressUpdateInterval = null; 
+        let timeProgressInterval = null;
+        let lifeProgressUpdateInterval = null;  
         let lifeData = { birthDateStr: '', lifeExpectancy: 0 };
         
         const MS_IN_YEAR = 365.25 * 24 * 60 * 60 * 1000;
@@ -477,19 +487,22 @@
             return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : null;
         }
 
-        // --- 색상 적용 함수 (oninput으로 실시간 동작) ---
-        function applyColorCode() {
-            let colorCode = document.getElementById('themeColorPicker').value.trim().toUpperCase();
-            const rgb = hexToRgb(colorCode);
+        // --- 색상 적용 함수 (localStorage에 저장 및 스타일 적용) ---
+        function applyColorCode(colorCode, save = true) {
+            const hex = colorCode || document.getElementById('themeColorPicker').value.trim().toUpperCase();
+            const rgb = hexToRgb(hex);
 
             if (rgb) {
-                document.documentElement.style.setProperty('--theme-main', colorCode);
-                document.documentElement.style.setProperty('--bar-color', colorCode);
+                document.documentElement.style.setProperty('--theme-main', hex);
+                document.documentElement.style.setProperty('--bar-color', hex);
                 document.documentElement.style.setProperty('--theme-shadow-rgb', rgb);
-                document.documentElement.style.setProperty('--soft-bg', `rgba(${rgb}, 0.1)`); 
-                document.documentElement.style.setProperty('--bar-bg', `rgba(${rgb}, 0.2)`); 
+                document.documentElement.style.setProperty('--soft-bg', `rgba(${rgb}, 0.1)`);  
+                document.documentElement.style.setProperty('--bar-bg', `rgba(${rgb}, 0.2)`);  
+                
+                if (save) {
+                    localStorage.setItem('widgetThemeColor', hex);
+                }
             } else {
-                // 경고창 대신 console.error로 처리
                 console.error('색상 적용에 실패했습니다.');
             }
         }
@@ -503,7 +516,7 @@
             clearTimeout(warningEl.timer);
             warningEl.timer = setTimeout(() => {
                 warningEl.style.display = 'none';
-            }, 3000); 
+            }, 3000);  
         }
 
         // --- 모달 관리 및 재설정 함수 ---
@@ -512,11 +525,13 @@
             document.getElementById('themeColorPicker').value = currentColor;
             
             document.getElementById('settingsModal').style.display = 'flex';
+            document.querySelector('.settings-icon').classList.add('active'); // 활성화 클래스 추가
         }
         
         function closeSettingsModal(event) {
             if (!event || event.target.id === 'settingsModal' || event.target.classList.contains('close-btn') || event.target.id === 'closeModalButton') {
                 document.getElementById('settingsModal').style.display = 'none';
+                document.querySelector('.settings-icon').classList.remove('active'); // 활성화 클래스 제거
             }
         }
         
@@ -525,35 +540,38 @@
             closeSettingsModal();
         }
 
-        // --- 기타 로직 함수 (유지) ---
+        // --- 모드 전환 함수 (localStorage에 저장) ---
         function switchMode(mode) {
+            if (timeProgressInterval) clearInterval(timeProgressInterval);
+            if (lifeProgressUpdateInterval) clearInterval(lifeProgressUpdateInterval);
+
             currentMode = mode;
+            localStorage.setItem('widgetMode', mode); // 모드 저장
+
             document.getElementById('timeModeBtn').classList.toggle('active', mode === 'time');
             document.getElementById('lifeModeBtn').classList.toggle('active', mode === 'life');
             
             document.getElementById('timeProgressDisplay').style.display = mode === 'time' ? 'block' : 'none';
             document.getElementById('lifeProgressDisplay').style.display = mode === 'life' ? 'block' : 'none';
             
-            if (lifeProgressUpdateInterval) {
-                clearInterval(lifeProgressUpdateInterval);
-            }
-
             if (mode === 'time') {
                 updateTimeProgress();
+                timeProgressInterval = setInterval(updateTimeProgress, 1000);
             } else if (mode === 'life') {
                 if (!lifeData.birthDateStr || lifeData.lifeExpectancy <= 0) {
-                     resetLifeInputs(); 
+                    resetLifeInputs(false); // input 값 초기화는 하지 않음
                 } else {
                     showLifeResult(true);
                 }
             }
         }
         
+        // --- Time Mode 진행률 업데이트 함수 (유지) ---
         function updateTimeProgress() {
             if (currentMode !== 'time') return;
             const now = new Date();
             const currentYear = now.getFullYear();
-            const currentMonth = now.getMonth(); 
+            const currentMonth = now.getMonth();  
             const currentDate = now.getDate();
             const currentHours = now.getHours();
             const currentMinutes = now.getMinutes();
@@ -575,7 +593,7 @@
             const elapsedMonthMs = now - startOfMonth;
             const monthProgress = (elapsedMonthMs / totalMonthMs) * 100;
             
-            const dayOfWeek = now.getDay(); 
+            const dayOfWeek = now.getDay();  
             const startOfWeek = new Date(currentYear, currentMonth, currentDate - dayOfWeek);
             startOfWeek.setHours(0, 0, 0, 0);
             const endOfWeek = new Date(startOfWeek);
@@ -605,7 +623,8 @@
             const timeOptions = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short' };
             document.getElementById('currentTime').textContent = now.toLocaleTimeString('ko-KR', timeOptions);
         }
-
+        
+        // --- Life Mode 계산 및 저장/표시 함수 수정 ---
         function calculateLifeProgress() {
             const birthDateStr = document.getElementById('birthDate').value;
             const lifeExpectancy = parseInt(document.getElementById('lifeExpectancy').value);
@@ -618,12 +637,13 @@
                 showWarning('예상 수명을 정확히 입력해주세요.');
                 return;
             }
-
-            document.getElementById('lifeWarning').style.display = 'none';
-
+            
+            // 데이터 업데이트 및 localStorage 저장
             lifeData.birthDateStr = birthDateStr;
             lifeData.lifeExpectancy = lifeExpectancy;
-            
+            localStorage.setItem('lifeData', JSON.stringify(lifeData));  
+
+            document.getElementById('lifeWarning').style.display = 'none';
             showLifeResult(true);
         }
         
@@ -639,7 +659,7 @@
         }
 
         function updateLifeProgress() {
-            if (currentMode !== 'life' || !lifeData.birthDateStr) return;
+            if (currentMode !== 'life' || !lifeData.birthDateStr || lifeData.lifeExpectancy <= 0) return;
             const birthDate = new Date(lifeData.birthDateStr);
             const lifeExpectancy = lifeData.lifeExpectancy;
             const today = new Date();
@@ -650,7 +670,7 @@
 
 
             let progress = (elapsedDurationMs / lifeDurationMs) * 100;
-            progress = Math.min(100, Math.max(0, progress)); 
+            progress = Math.min(100, Math.max(0, progress));  
 
             const remainingYears = remainingDurationMs / MS_IN_YEAR;
             const remainingWeeks = remainingDurationMs / MS_IN_WEEK;
@@ -662,7 +682,7 @@
             const progressText = document.getElementById('lifeProgressText');
 
             progressBar.style.width = progress.toFixed(5) + '%';
-            progressText.textContent = progress.toFixed(5) + '%'; 
+            progressText.textContent = progress.toFixed(5) + '%';  
             
             document.getElementById('remainingYears').textContent = remainingYears.toFixed(2);
             document.getElementById('remainingWeeks').textContent = Math.ceil(remainingWeeks).toLocaleString();
@@ -670,9 +690,14 @@
             document.getElementById('remainingHours').textContent = Math.ceil(remainingHours).toLocaleString();
         }
 
-        function resetLifeInputs() {
+        // --- Life Mode 초기화 함수 수정 (localStorage에서도 제거) ---
+        function resetLifeInputs(fullReset = true) {
             lifeData = { birthDateStr: '', lifeExpectancy: 0 };
             
+            if (fullReset) {
+                localStorage.removeItem('lifeData'); // localStorage에서 데이터 제거
+            }
+
             document.getElementById('lifeInputArea').style.display = 'block';
             document.getElementById('lifeResultDisplay').style.display = 'none';
 
@@ -685,17 +710,44 @@
             if (lifeProgressUpdateInterval) {
                 clearInterval(lifeProgressUpdateInterval);
             }
-            document.getElementById('lifeWarning').style.display = 'none'; 
+            document.getElementById('lifeWarning').style.display = 'none';  
         }
-        
+
+        // --- 초기 상태 로드 함수 ---
+        function loadInitialState() {
+            // 1. 테마 색상 로드
+            const savedColor = localStorage.getItem('widgetThemeColor');
+            if (savedColor) {
+                applyColorCode(savedColor, false); // false: localStorage에 다시 저장하지 않음
+            }
+
+            // 2. Life Data 로드
+            const savedLifeDataStr = localStorage.getItem('lifeData');
+            if (savedLifeDataStr) {
+                try {
+                    const savedLifeData = JSON.parse(savedLifeDataStr);
+                    lifeData = savedLifeData;
+                    
+                    // Input 필드에도 값 채우기
+                    document.getElementById('birthDate').value = savedLifeData.birthDateStr;
+                    document.getElementById('lifeExpectancy').value = savedLifeData.lifeExpectancy;
+                } catch (e) {
+                    console.error("Failed to parse life data:", e);
+                    // 파싱 실패 시 초기화
+                    resetLifeInputs(true);
+                }
+            }
+
+            // 3. 모드 로드
+            const savedMode = localStorage.getItem('widgetMode') || 'time';
+            switchMode(savedMode);
+        }
+
         // --- 이벤트 리스너 ---
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('birthDate').setAttribute('max', new Date().toISOString().split('T')[0]);
             
-            updateTimeProgress();
-            setInterval(updateTimeProgress, 1000); 
-            
-            switchMode('time');
+            loadInitialState(); // 저장된 상태를 로드하고 모드를 적용합니다.
         });
         
     </script>
